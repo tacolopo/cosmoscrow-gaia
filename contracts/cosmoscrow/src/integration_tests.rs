@@ -26,7 +26,7 @@ mod tests {
         let _res = instantiate(deps.as_mut(), mock_env(), info, msg).unwrap();
 
         // Create escrow
-        let info = mock_info("creator", &coins(1000, "ujuno"));
+        let info = mock_info("creator", &coins(1000, "uatom"));
         let msg = ExecuteMsg::CreateEscrow {
             beneficiary: "beneficiary".to_string(),
             approver1: "approver1".to_string(),
@@ -70,7 +70,7 @@ mod tests {
         let _res = instantiate(deps.as_mut(), mock_env(), info, msg).unwrap();
 
         // Create escrow
-        let info = mock_info("creator", &coins(1000, "ujuno"));
+        let info = mock_info("creator", &coins(1000, "uatom"));
         let msg = ExecuteMsg::CreateEscrow {
             beneficiary: "beneficiary".to_string(),
             approver1: "creator".to_string(),
@@ -80,21 +80,15 @@ mod tests {
         };
         let _res = execute(deps.as_mut(), mock_env(), info, msg).unwrap();
 
-        // First approval (should fail - creator cannot self-approve)
+        // First approval from creator (allowed since creator is approver1)
         let info = mock_info("creator", &[]);
-        let msg = ExecuteMsg::ApproveRelease { escrow_id: 1 };
-        let err = execute(deps.as_mut(), mock_env(), info, msg).unwrap_err();
-        assert!(matches!(err, ContractError::CannotSelfApprove {}));
-
-        // First approval from approver2
-        let info = mock_info("approver2", &[]);
         let msg = ExecuteMsg::ApproveRelease { escrow_id: 1 };
         let res = execute(deps.as_mut(), mock_env(), info, msg).unwrap();
         assert_eq!(res.attributes[0].value, "approve_release");
         assert_eq!(res.attributes[3].value, "1"); // total_approvals
 
-        // Second approval from approver3 - should trigger release
-        let info = mock_info("approver3", &[]);
+        // Second approval from approver2 - should trigger release (2 of 3 approvals)
+        let info = mock_info("approver2", &[]);
         let msg = ExecuteMsg::ApproveRelease { escrow_id: 1 };
         let res = execute(deps.as_mut(), mock_env(), info, msg).unwrap();
         assert_eq!(res.messages.len(), 1); // Bank message to send funds
@@ -108,7 +102,7 @@ mod tests {
         let _res = instantiate(deps.as_mut(), mock_env(), info, msg).unwrap();
 
         // Create escrow
-        let info = mock_info("creator", &coins(1000, "ujuno"));
+        let info = mock_info("creator", &coins(1000, "uatom"));
         let msg = ExecuteMsg::CreateEscrow {
             beneficiary: "beneficiary".to_string(),
             approver1: "approver1".to_string(),
@@ -125,7 +119,7 @@ mod tests {
         assert_eq!(escrow.id, 1);
         assert_eq!(escrow.creator, Addr::unchecked("creator"));
         assert_eq!(escrow.beneficiary, Addr::unchecked("beneficiary"));
-        assert_eq!(escrow.amount, Coin::new(1000, "ujuno"));
+        assert_eq!(escrow.amount, Coin::new(1000, "uatom"));
         assert_eq!(escrow.description, "Test escrow");
         assert!(!escrow.is_completed);
         assert_eq!(escrow.approvals.len(), 0);

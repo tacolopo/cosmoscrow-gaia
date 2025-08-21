@@ -3,8 +3,8 @@ use std::fs::create_dir_all;
 
 use cosmwasm_schema::{export_schema, remove_schemas, schema_for};
 
-use cosmoscrow::msg::{ExecuteMsg, InstantiateMsg, QueryMsg, EscrowResponse, EscrowListResponse, MigrateMsg};
-use cosmoscrow::state::Escrow;
+use cosmoscrow_gaia::msg::{ExecuteMsg, InstantiateMsg, QueryMsg, EscrowResponse, EscrowListResponse, MigrateMsg};
+use cosmoscrow_gaia::state::Escrow;
 
 fn main() {
     let mut out_dir = current_dir().unwrap();
